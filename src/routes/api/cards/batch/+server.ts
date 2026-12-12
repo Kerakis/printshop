@@ -1,6 +1,6 @@
 import { json, error as httpError } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import type { D1Database } from '@cloudflare/workers-types';
+import { env } from 'cloudflare:workers';
 
 interface Card {
 	id: string;
@@ -23,8 +23,8 @@ interface BatchResultCard extends Card {
 	foilStatus: string;
 }
 
-export const POST: RequestHandler = async ({ request, platform }) => {
-	if (!platform?.env?.MTG_CARDS_DB) {
+export const POST: RequestHandler = async ({ request }) => {
+	if (!env.MTG_CARDS_DB) {
 		return httpError(500, 'D1 database not configured');
 	}
 
@@ -52,7 +52,7 @@ export const POST: RequestHandler = async ({ request, platform }) => {
 	const batchSize = 50;
 	for (let i = 0; i < body.cards.length; i += batchSize) {
 		const batch = body.cards.slice(i, i + batchSize);
-		const promises = batch.map((card) => lookupCard(card, platform.env.MTG_CARDS_DB, sortOrder));
+		const promises = batch.map((card) => lookupCard(card, env.MTG_CARDS_DB, sortOrder));
 		const batchResults = await Promise.all(promises);
 		results.push(...batchResults);
 	}

@@ -268,8 +268,9 @@
 							{#if moxfieldUrl.trim()}
 								<span
 									class="inline-block rounded bg-green-600/40 px-2 py-0.5 text-xs text-green-300"
-									>Active</span
 								>
+									Active
+								</span>
 							{/if}
 						</label>
 						<input
@@ -305,8 +306,9 @@
 							{#if !moxfieldUrl.trim() && (!inputFile || inputFile.length === 0)}
 								<span
 									class="inline-block rounded bg-green-600/40 px-2 py-0.5 text-xs text-green-300"
-									>Active</span
 								>
+									Active
+								</span>
 							{/if}
 						</label>
 						<textarea
@@ -337,8 +339,9 @@
 							{#if !moxfieldUrl.trim() && inputFile && inputFile.length > 0}
 								<span
 									class="inline-block rounded bg-green-600/40 px-2 py-0.5 text-xs text-green-300"
-									>Active</span
 								>
+									Active
+								</span>
 							{/if}
 						</label>
 						<input
@@ -432,9 +435,9 @@
 						<span class="rounded bg-slate-600 px-2 py-1 font-mono text-xs">2x Abrade</span>
 					</li>
 					<li>
-						<span class="rounded bg-slate-600 px-2 py-1 font-mono text-xs"
-							>2 Abrade (HOU) 83 *F*</span
-						>
+						<span class="rounded bg-slate-600 px-2 py-1 font-mono text-xs">
+							2 Abrade (HOU) 83 *F*
+						</span>
 					</li>
 				</ul>
 				<p class="mt-3 text-xs text-slate-400">

@@ -1,5 +1,6 @@
 import { json, error as httpError } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
+import { env } from 'cloudflare:workers';
 
 interface Card {
 	id: string;
@@ -11,14 +12,14 @@ interface Card {
 	finishes: string; // JSON string
 }
 
-export const GET: RequestHandler = async ({ url, platform }) => {
+export const GET: RequestHandler = async ({ url }) => {
 	const name = (url.searchParams.get('name') || '').trim();
 
 	if (!name) {
 		return httpError(400, 'Missing required query parameter: name');
 	}
 
-	if (!platform?.env?.MTG_CARDS_DB) {
+	if (!env.MTG_CARDS_DB) {
 		return httpError(500, 'D1 database not configured');
 	}
 
@@ -35,7 +36,7 @@ export const GET: RequestHandler = async ({ url, platform }) => {
 			LIMIT 1
 		`;
 
-		let result = await platform.env.MTG_CARDS_DB.prepare(exactQuery).bind(name).first<Card>();
+		let result = await env.MTG_CARDS_DB.prepare(exactQuery).bind(name).first<Card>();
 
 		// Fallback to prefix search if no exact match. Anchored (`foo%`, not
 		// `%foo%`) so SQLite's LIKE optimization can range-scan idx_cards_name:
@@ -53,7 +54,7 @@ export const GET: RequestHandler = async ({ url, platform }) => {
 				ORDER BY (released_at IS NULL) ASC, released_at ASC, CAST(collector_number AS INTEGER) ASC
 				LIMIT 1
 			`;
-			result = await platform.env.MTG_CARDS_DB.prepare(likeQuery).bind(`${name}%`).first<Card>();
+			result = await env.MTG_CARDS_DB.prepare(likeQuery).bind(`${name}%`).first<Card>();
 		}
 
 		if (!result) {

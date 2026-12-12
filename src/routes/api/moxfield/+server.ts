@@ -1,5 +1,7 @@
 import { json, error as httpError } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
+import { env } from 'cloudflare:workers';
+import { MOXFIELD_USER_AGENT_DEV } from '$app/env/private';
 
 interface MoxfieldEntry {
 	quantity: number;
@@ -14,22 +16,21 @@ interface MoxfieldDeck {
 }
 
 // ponytail: only mainboard. Add other boards when someone asks.
-export const POST: RequestHandler = async ({ request, platform }) => {
+export const POST: RequestHandler = async ({ request }) => {
 	const { url } = (await request.json()) as { url?: string };
 	const deckId = url?.match(/moxfield\.com\/decks\/([\w-]+)/)?.[1];
 	if (!deckId) {
 		return httpError(400, 'Invalid Moxfield deck URL. Expected https://moxfield.com/decks/{id}');
 	}
 
-	// Secrets Store bindings only resolve remotely — plain `wrangler dev` throws.
-	// ponytail: fall back to MOXFIELD_USER_AGENT_DEV in .dev.vars for local dev.
-	const env = platform?.env;
+	// The Secrets Store binding only resolves in production and throws in `vite dev`,
+	// so local dev uses MOXFIELD_USER_AGENT_DEV from .env instead.
 	const userAgent =
-		(await env?.MOXFIELD_USER_AGENT?.get().catch(() => undefined)) ?? env?.MOXFIELD_USER_AGENT_DEV;
+		MOXFIELD_USER_AGENT_DEV || (await env.MOXFIELD_USER_AGENT.get().catch(() => undefined));
 	if (!userAgent) {
 		return httpError(
 			500,
-			'Moxfield user agent unavailable. Locally, set MOXFIELD_USER_AGENT_DEV in .dev.vars or run `wrangler dev --remote`.'
+			'Moxfield user agent unavailable. Locally, set MOXFIELD_USER_AGENT_DEV in .env and run `npm run dev`.'
 		);
 	}
 
